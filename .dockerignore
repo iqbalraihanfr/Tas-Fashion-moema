@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.github
+.env
+.env.*
+csv
+docs
+Prompt
+supabase
+tests
+scripts
+deploy
+*.md
+# Originals of 8-10 MB that no page uses.
+public/bag-*.jpg

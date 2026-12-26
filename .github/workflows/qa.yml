@@ -86,3 +86,41 @@ jobs:
           name: playwright-report
           path: playwright-report
           if-no-files-found: ignore
+
+  # Pull requests build the image, main also publishes it. deploy/deploy.sh puts it on the VPS.
+  image:
+    needs: qa
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Require the public Supabase values
+        run: test -n "$SUPABASE_URL" && test -n "$SUPABASE_ANON_KEY"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          pull: true
+          platforms: linux/amd64
+          push: ${{ github.event_name == 'push' }}
+          tags: ghcr.io/iqbalraihanfr/moema:sha-${{ github.sha }}
+          build-args: |
+            NEXT_PUBLIC_APP_URL=https://www.moemacollection.com
+            NEXT_PUBLIC_SUPABASE_URL=${{ env.SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ env.SUPABASE_ANON_KEY }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

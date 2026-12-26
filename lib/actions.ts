@@ -26,7 +26,11 @@ export async function authenticate(
   }
 
   try {
-    await signIn('credentials', formData);
+    await signIn('credentials', {
+      email,
+      password: formData.get('password'),
+      redirectTo: '/admin/dashboard',
+    });
   } catch (error) {
     if (error instanceof AuthError) {
       switch (error.type) {

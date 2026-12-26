@@ -8,17 +8,14 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const isAdminRoute = nextUrl.pathname.startsWith('/admin/dashboard');
-      const isAuthRoute = nextUrl.pathname.startsWith('/admin/login');
 
       if (isAdminRoute) {
         if (isLoggedIn) return true;
         return false; // Redirect unauthenticated users to login page
-      } else if (isAuthRoute) {
-        if (isLoggedIn) {
-          return Response.redirect(new URL('/admin/dashboard', nextUrl));
-        }
-        return true;
       }
+      // /admin/login stays open to a signed-in browser. This check only reads the cookie, so it
+      // cannot tell that a password change ended the session, and sending the browser back to the
+      // dashboard would loop with requireAdmin().
       return true;
     },
     async session({ session, token }) {

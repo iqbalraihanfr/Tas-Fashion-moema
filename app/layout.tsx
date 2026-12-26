@@ -88,13 +88,14 @@ export default async function RootLayout({
   await connection();
 
   return (
-    <html lang="en">
+    // The font variables sit on <html> because globals.css reads them at :root.
+    <html lang="en" className={`${inter.variable} ${cormorant.variable}`}>
       <head>
         {/* Preconnect to Typekit for faster font loading */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://p.typekit.net" crossOrigin="anonymous" />
       </head>
-      <body className={`${inter.variable} ${cormorant.variable} antialiased`}>
+      <body className="antialiased">
         <NuqsAdapter>
           {children}
         </NuqsAdapter>

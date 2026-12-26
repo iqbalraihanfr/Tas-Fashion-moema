@@ -13,6 +13,7 @@ import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
 import { createProductVariantsAction } from "@/lib/admin-actions";
 import type { ColorEntry } from "@/services/database/color.repository";
 import { resizeImagesForUpload } from "@/lib/image-utils";
+import { MAX_UPLOAD_BYTES } from "@/lib/validations/image";
 import { Trash2, Plus, Loader2 } from "lucide-react";
 import Image from "next/image";
 
@@ -168,6 +169,15 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
         setErrorMsg(`Variant "${data.variants[i].color || `#${i + 1}`}" needs at least one image.`);
         return;
       }
+    }
+
+    const totalBytes = data.variants.reduce(
+      (sum, _, i) => sum + (variantImages[i] ?? []).reduce((n, file) => n + file.size, 0),
+      0,
+    );
+    if (totalBytes > MAX_UPLOAD_BYTES) {
+      setErrorMsg("These photos are too large to save together. Save fewer color variants at a time, then add the rest.");
+      return;
     }
 
     const fd = new FormData();

@@ -1,0 +1,45 @@
+# Runs next to Coolify on the VPS and uses its Traefik. Not listed in the Coolify UI.
+# RESOLVER stays empty until DNS points here, so failed attempts do not use up the
+# Let's Encrypt limit.
+services:
+  web:
+    image: ghcr.io/iqbalraihanfr/moema:sha-${SHA:?}
+    container_name: moema
+    env_file: ./app.env
+    restart: unless-stopped
+    mem_limit: 512m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [coolify]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+      start_interval: 3s
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.services.moema.loadbalancer.server.port=3000
+      - traefik.http.routers.moema.rule=Host(`www.moemacollection.com`)
+      - traefik.http.routers.moema.entrypoints=https
+      - traefik.http.routers.moema.service=moema
+      - traefik.http.routers.moema.tls=true
+      - traefik.http.routers.moema.tls.certresolver=${RESOLVER:-}
+      - traefik.http.routers.moema-apex.rule=Host(`moemacollection.com`)
+      - traefik.http.routers.moema-apex.entrypoints=https
+      - traefik.http.routers.moema-apex.service=moema
+      - traefik.http.routers.moema-apex.tls=true
+      - traefik.http.routers.moema-apex.tls.certresolver=${RESOLVER:-}
+      - traefik.http.routers.moema-apex.middlewares=moema-www
+      - traefik.http.routers.moema-http.rule=Host(`www.moemacollection.com`) || Host(`moemacollection.com`)
+      - traefik.http.routers.moema-http.entrypoints=http
+      - traefik.http.routers.moema-http.service=moema
+      - traefik.http.routers.moema-http.middlewares=moema-www
+      - traefik.http.middlewares.moema-www.redirectregex.regex=^https?://(?:www\.)?moemacollection\.com/(.*)
+      - traefik.http.middlewares.moema-www.redirectregex.replacement=https://www.moemacollection.com/$${1}
+      - traefik.http.middlewares.moema-www.redirectregex.permanent=true
+
+networks:
+  coolify:
+    external: true
