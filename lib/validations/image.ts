@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// All photos of one form together. next.config.ts accepts 10 MB per request, the rest is for the text fields.
+export const MAX_UPLOAD_BYTES = 9.5 * 1024 * 1024;
 export const MAX_IMAGES_PER_VARIANT = 8;
 
 const supportedMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);

@@ -89,6 +89,7 @@ jobs:
 
   # Pull requests build the image, main also publishes it. deploy/deploy.sh puts it on the VPS.
   image:
+    needs: qa
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
