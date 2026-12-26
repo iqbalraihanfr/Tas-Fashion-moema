@@ -2,6 +2,9 @@ import { MetadataRoute } from 'next'
 import { supabase } from '@/lib/supabase'
 import { siteConfig } from '@/lib/site-config'
 
+// New products reach the sitemap within an hour, not at the next release.
+export const revalidate = 3600
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url
 

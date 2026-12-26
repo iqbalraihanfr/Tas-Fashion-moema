@@ -57,17 +57,13 @@ export async function rateLimit(
 }
 
 /**
- * Best-effort client IP extraction from request headers.
- * Falls back to "unknown" so the limiter still works (all anonymous callers
- * share one bucket — intentionally conservative).
+ * The visitor address as Traefik saw it. Traefik appends the address it got the
+ * connection from, so only the last entry is trustworthy: a visitor can send
+ * anything in front of it.
+ * shortcut: this is Cloudflare's address if the domain ever goes behind its proxy,
+ * then read cf-connecting-ip here.
  */
 export async function getClientIp(): Promise<string> {
-  const h = await headers();
-  const vercelForwarded = h.get("x-vercel-forwarded-for");
-  if (vercelForwarded) return vercelForwarded.split(",")[0].trim();
-  const real = h.get("x-real-ip");
-  if (real) return real.trim();
-  const xff = h.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
-  return "unknown";
+  const forwarded = (await headers()).get("x-forwarded-for");
+  return forwarded?.split(",").at(-1)?.trim() || "unknown";
 }
