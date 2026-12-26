@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ogImage = product.images?.[0] || "/og-image.png";
 
   return {
-    title: `${product.name} | MOEMA`,
+    title: product.name,
     description,
     alternates: {
       canonical: `/product/${product.slug}`,
