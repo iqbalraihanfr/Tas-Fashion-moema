@@ -9,7 +9,8 @@ COPY . .
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_SUPABASE_URL
 ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
-RUN NEXT_TELEMETRY_DISABLED=1 pnpm build
+# lib/supabase-admin.ts refuses to load without a key. The real one is only on the server.
+RUN SUPABASE_SERVICE_ROLE_KEY=not-used-at-build NEXT_TELEMETRY_DISABLED=1 pnpm build
 
 FROM node:24-bookworm-slim
 WORKDIR /app
